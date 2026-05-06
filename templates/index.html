@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>IrisAI — Flower Classification Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════
+   IRIS AI — Dark Botanical Theme
+   Deep Navy · Emerald Teal · Soft Gold · Lavender
+═══════════════════════════════════════════════════ */
+:root {
+  --bg:        #080f1a;
+  --surface:   #0d1b2a;
+  --card:      #111f30;
+  --card2:     #162840;
+  --border:    rgba(255,255,255,0.08);
+  --border2:   rgba(255,255,255,0.14);
+  --text:      #e8edf5;
+  --muted:     #7a94b0;
+  --dim:       #3d5470;
+  --teal:      #00d4aa;
+  --teal-dim:  rgba(0,212,170,0.12);
+  --teal-mid:  rgba(0,212,170,0.3);
+  --blue:      #1e9bff;
+  --blue-dim:  rgba(30,155,255,0.12);
+  --gold:      #f5b942;
+  --gold-dim:  rgba(245,185,66,0.12);
+  --lav:       #b590f5;
+  --lav-dim:   rgba(181,144,245,0.12);
+  --setosa:    #00d4aa;
+  --versic:    #1e9bff;
+  --virgin:    #f5b942;
+  --shadow:    0 4px 30px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 60px rgba(0,0,0,0.5);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── Background stars/particles ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 900px 700px at 15% 10%, rgba(0,212,170,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 700px 900px at 85% 80%, rgba(30,155,255,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 500px 500px at 50% 40%, rgba(181,144,245,0.03) 0%, transparent 60%);
+}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:3px;}
+
+/* ══════════════ HEADER ══════════════ */
+header{
+  position:sticky;top:0;z-index:100;
+  background:linear-gradient(180deg, rgba(8,15,26,0.97) 0%, rgba(8,15,26,0.92) 100%);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  height:68px;
+  padding:0 40px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+.logo{display:flex;align-items:center;gap:14px;}
+
+.logo-bloom{
+  width:38px;height:38px;
+  background:conic-gradient(from 0deg,
+    var(--teal) 0%, var(--blue) 33%,
+    var(--gold) 66%, var(--teal) 100%);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  animation:bloomSpin 12s linear infinite;
+  box-shadow:0 0 20px rgba(0,212,170,0.3);
+}
+@keyframes bloomSpin{to{transform:rotate(360deg);}}
+
+.logo-text{
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px;font-weight:700;
+  letter-spacing:-0.5px;
+  line-height:1;
+}
+.logo-text em{font-style:italic;color:var(--teal);}
+
+.logo-sub{
+  font-family:'DM Mono',monospace;
+  font-size:10px;color:var(--muted);
+  letter-spacing:2px;text-transform:uppercase;
+  margin-top:2px;
+}
+
+.nav-pills{display:flex;gap:6px;align-items:center;}
+
+.nav-pill{
+  padding:7px 16px;border-radius:20px;
+  border:1px solid var(--border);
+  background:transparent;color:var(--muted);
+  font-size:12px;font-weight:500;
+  cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all .2s;letter-spacing:.3px;
+  text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+}
+.nav-pill:hover,.nav-pill.active{
+  background:var(--teal-dim);
+  color:var(--teal);border-color:var(--teal-mid);
+}
+
+.pulse{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--teal);
+  box-shadow:0 0 8px var(--teal);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+
+/* ══════════════ HERO SECTION ══════════════ */
+.hero{
+  padding:60px 40px 40px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:40px;
+  align-items:center;
+  max-width:1300px;
+  margin:0 auto;
+  position:relative;z-index:1;
+}
+
+.hero-text{}
+.hero-eyebrow{
+  font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--teal);margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;
+}
+.hero-eyebrow::before{content:'';width:30px;height:1px;background:var(--teal);}
+
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:58px;font-weight:700;line-height:1.08;
+  margin-bottom:18px;
+  letter-spacing:-1px;
+}
+.hero-title em{
+  font-style:italic;
+  background:linear-gradient(135deg,var(--teal),var(--blue),var(--lav));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.hero-desc{
+  font-size:15px;line-height:1.8;color:var(--muted);
+  max-width:480px;margin-bottom:30px;
+}
+
+.hero-stats{display:flex;gap:28px;flex-wrap:wrap;}
+.hstat{text-align:center;}
+.hstat-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:32px;font-weight:700;line-height:1;
+  color:var(--teal);
+}
+.hstat-lbl{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:.5px;}
+
+/* ── Flower Cards ── */
+.flower-cards{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+
+.fcard{
+  border-radius:16px;
+  padding:20px 16px;
+  border:1px solid var(--border);
+  background:var(--card);
+  text-align:center;
+  transition:all .3s;
+  cursor:default;
+  position:relative;overflow:hidden;
+}
+.fcard::before{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;height:3px;
+  transition:height .3s;
+}
+.fcard.setosa::before{background:linear-gradient(90deg,var(--setosa),#00ffe0);}
+.fcard.versicolor::before{background:linear-gradient(90deg,var(--versic),#7cc4ff);}
+.fcard.virginica::before{background:linear-gradient(90deg,var(--virgin),#ffd580);}
+.fcard:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);}
+.fcard:hover::before{height:5px;}
+
+.fcard-emoji{font-size:36px;margin-bottom:10px;display:block;}
+.fcard-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;font-weight:700;font-style:italic;
+  margin-bottom:4px;
+}
+.fcard.setosa .fcard-name{color:var(--setosa);}
+.fcard.versicolor .fcard-name{color:var(--versic);}
+.fcard.virginica .fcard-name{color:var(--virgin);}
+
+.fcard-sub{font-size:11px;color:var(--muted);}
+.fcard-count{
+  font-family:'DM Mono',monospace;
+  font-size:22px;font-weight:500;
+  margin-top:10px;
+}
+
+/* ══════════════ MAIN CONTENT ══════════════ */
+.content{
+  max-width:1300px;margin:0 auto;
+  padding:0 40px 60px;
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;gap:24px;
+}
+
+/* ── Section title ── */
+.section-title{
+  font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--muted);
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:16px;
+}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── Card ── */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:28px;
+  box-shadow:var(--shadow);
+}
+
+/* ══════════════ PREDICT SECTION ══════════════ */
+.predict-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  align-items:start;
+}
+
+/* ── Slider inputs ── */
+.sliders-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  margin-bottom:24px;
+}
+
+.slider-item{}
+.slider-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:8px;
+}
+.slider-label{
+  font-size:13px;font-weight:600;color:var(--text);
+  display:flex;align-items:center;gap:7px;
+}
+.slider-dot{width:8px;height:8px;border-radius:50%;}
+.slider-val{
+  font-family:'DM Mono',monospace;
+  font-size:13px;font-weight:500;
+  color:var(--teal);
+  background:var(--teal-dim);
+  padding:2px 10px;border-radius:8px;
+  min-width:52px;text-align:center;
+}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:5px;
+  border-radius:3px;
+  background:var(--card2);
+  outline:none;cursor:pointer;
+  transition:background .2s;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--teal);
+  border:2px solid var(--bg);
+  box-shadow:0 0 8px var(--teal-mid);
+  transition:transform .15s,box-shadow .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{
+  transform:scale(1.2);
+  box-shadow:0 0 14px var(--teal-mid);
+}
+.slider-range{
+  display:flex;justify-content:space-between;
+  font-family:'DM Mono',monospace;
+  font-size:9px;color:var(--dim);
+  margin-top:4px;
+}
+
+.predict-btn{
+  width:100%;padding:15px;
+  border-radius:12px;border:none;
+  background:linear-gradient(135deg,var(--teal) 0%,#009e7f 100%);
+  color:#071a12;
+  font-size:15px;font-weight:700;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  cursor:pointer;letter-spacing:.3px;
+  transition:all .25s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 4px 24px rgba(0,212,170,0.3);
+  position:relative;overflow:hidden;
+}
+.predict-btn::after{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+  transform:translateX(-100%);transition:transform .5s;
+}
+.predict-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,212,170,0.45);}
+.predict-btn:hover::after{transform:translateX(100%);}
+.predict-btn:active{transform:translateY(0);}
+
+/* ── Result box ── */
+.result-box{
+  background:var(--card2);
+  border:1px solid var(--border2);
+  border-radius:14px;
+  padding:28px;
+  min-height:340px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  transition:all .4s;
+  position:relative;overflow:hidden;
+}
+
+.result-placeholder{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.result-placeholder .big-emoji{
+  font-size:48px;
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.result-placeholder p{font-size:13px;color:var(--muted);line-height:1.7;max-width:220px;}
+
+.result-content{display:none;width:100%;}
+.result-content.show{display:flex;flex-direction:column;align-items:center;gap:14px;}
+
+.res-glow{
+  font-size:52px;
+  filter:drop-shadow(0 0 16px currentColor);
+  animation:bounceIn .5s cubic-bezier(.22,1,.36,1);
+}
+@keyframes bounceIn{from{transform:scale(0.5);opacity:0}to{transform:scale(1);opacity:1}}
+
+.res-species{
+  font-family:'Cormorant Garamond',serif;
+  font-size:38px;font-weight:700;font-style:italic;
+  line-height:1;
+}
+
+.res-conf{
+  font-family:'DM Mono',monospace;
+  font-size:13px;color:var(--muted);
+}
+.conf-num{font-size:28px;font-weight:500;}
+
+.prob-bars{width:100%;display:flex;flex-direction:column;gap:9px;margin-top:4px;}
+.pb-row{display:flex;align-items:center;gap:10px;}
+.pb-lbl{
+  font-size:11px;font-weight:500;
+  width:76px;text-align:left;
+  font-family:'DM Mono',monospace;
+  text-transform:capitalize;
+}
+.pb-track{
+  flex:1;height:7px;
+  background:rgba(255,255,255,0.06);
+  border-radius:4px;overflow:hidden;
+}
+.pb-fill{
+  height:100%;border-radius:4px;
+  transition:width .8s cubic-bezier(.22,1,.36,1);width:0%;
+}
+.pb-pct{
+  font-family:'DM Mono',monospace;
+  font-size:10px;color:var(--muted);
+  width:36px;text-align:right;
+}
+
+.res-desc{
+  font-size:12px;line-height:1.7;color:var(--muted);
+  background:rgba(255,255,255,0.03);
+  border-radius:10px;padding:12px 14px;
+  text-align:left;border:1px solid var(--border);
+}
+
+/* ── Species Info Cards ── */
+.species-tags{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;
+}
+.stag{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  padding:3px 10px;border-radius:10px;
+  border:1px solid;
+}
+
+/* ══════════════ CHARTS GRID ══════════════ */
+.charts-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+.chart-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:24px;
+  box-shadow:var(--shadow);
+}
+.chart-card img{
+  width:100%;border-radius:10px;
+  margin-top:14px;
+  transition:transform .3s;
+}
+.chart-card:hover img{transform:scale(1.02);}
+
+/* ══════════════ METRICS TABLE ══════════════ */
+.metrics-row{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:14px;
+}
+.mcard{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px 18px;
+  box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+  animation:slideUp .5s cubic-bezier(.22,1,.36,1) both;
+}
+.mcard::after{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+}
+.mcard:nth-child(1)::after{background:linear-gradient(90deg,var(--teal),#00ffe0);}
+.mcard:nth-child(2)::after{background:linear-gradient(90deg,var(--blue),#7cc4ff);}
+.mcard:nth-child(3)::after{background:linear-gradient(90deg,var(--gold),#ffd580);}
+.mcard:nth-child(4)::after{background:linear-gradient(90deg,var(--lav),#dbb8ff);}
+.mcard:nth-child(1){animation-delay:.05s}
+.mcard:nth-child(2){animation-delay:.10s}
+.mcard:nth-child(3){animation-delay:.15s}
+.mcard:nth-child(4){animation-delay:.20s}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.mcard-label{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px;
+}
+.mcard-val{
+  font-family:'Cormorant Garamond',serif;
+  font-size:34px;font-weight:700;line-height:1;
+}
+.mcard:nth-child(1) .mcard-val{color:var(--teal);}
+.mcard:nth-child(2) .mcard-val{color:var(--blue);}
+.mcard:nth-child(3) .mcard-val{color:var(--gold);}
+.mcard:nth-child(4) .mcard-val{color:var(--lav);}
+.mcard-sub{font-size:11px;color:var(--muted);margin-top:5px;}
+
+/* ── Model comparison table ── */
+.model-table{width:100%;border-collapse:collapse;margin-top:4px;}
+.model-table th{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);padding:10px 14px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+}
+.model-table td{
+  padding:12px 14px;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  font-size:13px;
+}
+.model-table tr:last-child td{border-bottom:none;}
+.model-table tr:hover td{background:rgba(255,255,255,0.02);}
+.model-table .best-row td{background:var(--teal-dim);}
+.model-table .best-row td:first-child{
+  color:var(--teal);font-weight:600;
+  border-left:3px solid var(--teal);
+}
+.acc-pill{
+  font-family:'DM Mono',monospace;
+  font-size:11px;padding:3px 10px;border-radius:8px;
+  background:rgba(255,255,255,0.05);
+  font-weight:500;
+}
+.crown{margin-left:6px;}
+
+/* ── Feature stats ── */
+.feat-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+}
+.feat-card{
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:12px;padding:16px;
+}
+.feat-name{
+  font-size:12px;font-weight:600;color:var(--text);
+  margin-bottom:10px;
+  display:flex;align-items:center;gap:7px;
+}
+.feat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.feat-stat{
+  display:flex;justify-content:space-between;
+  font-size:11.5px;margin-bottom:5px;
+}
+.feat-stat-label{color:var(--muted);}
+.feat-stat-val{
+  font-family:'DM Mono',monospace;
+  font-size:11px;font-weight:500;color:var(--text);
+}
+
+/* ══════════════ SPECIES INFO ══════════════ */
+.species-cards{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+}
+.sp-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:24px;
+  box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+  transition:all .3s;
+}
+.sp-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);}
+.sp-card::before{
+  content:'';
+  position:absolute;inset:0;opacity:.04;
+  background:radial-gradient(circle at 80% 20%, currentColor 0%, transparent 60%);
+}
+.sp-card.setosa{--c:var(--setosa);color:var(--setosa);}
+.sp-card.versicolor{--c:var(--versic);color:var(--versic);}
+.sp-card.virginica{--c:var(--virgin);color:var(--virgin);}
+.sp-card::after{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:var(--c);
+}
+
+.sp-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.sp-emoji{font-size:32px;}
+.sp-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:700;font-style:italic;
+  color:var(--c);line-height:1;
+}
+.sp-sci{font-size:11px;color:var(--muted);font-style:italic;}
+.sp-desc{font-size:12.5px;line-height:1.75;color:var(--muted);margin-bottom:14px;}
+.sp-features{
+  display:flex;flex-wrap:wrap;gap:6px;
+}
+.sp-feat{
+  font-family:'DM Mono',monospace;
+  font-size:9px;letter-spacing:.5px;
+  padding:4px 10px;border-radius:8px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  color:var(--muted);
+}
+
+/* ══════════════ FOOTER ══════════════ */
+footer{
+  border-top:1px solid var(--border);
+  padding:24px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:'DM Mono',monospace;
+  font-size:11px;color:var(--muted);
+  position:relative;z-index:1;
+}
+.footer-badge{
+  display:flex;align-items:center;gap:8px;
+  padding:5px 14px;border-radius:20px;
+  border:1px solid var(--border);
+  color:var(--teal);
+  font-size:10px;
+}
+
+/* ══════════════ LOADER ══════════════ */
+.loader{
+  display:none;
+  width:20px;height:20px;
+  border:2px solid rgba(7,26,18,0.3);
+  border-top-color:#071a12;
+  border-radius:50%;
+  animation:spin .6s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ══════════════ RESPONSIVE ══════════════ */
+@media(max-width:1000px){
+  .hero{grid-template-columns:1fr;padding:40px 20px 24px;}
+  .content{padding:0 20px 40px;}
+  .charts-grid,.metrics-row,.feat-grid{grid-template-columns:1fr 1fr;}
+  .species-cards,.flower-cards,.predict-grid{grid-template-columns:1fr;}
+}
+
+/* ─── Tabs ─── */
+.tab-bar{display:flex;gap:4px;margin-bottom:24px;}
+.tab-btn{
+  padding:8px 18px;border-radius:8px;
+  border:1px solid var(--border);
+  background:transparent;color:var(--muted);
+  font-size:13px;font-weight:500;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  transition:all .2s;
+}
+.tab-btn.active{
+  background:var(--teal-dim);color:var(--teal);border-color:var(--teal-mid);
+}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+</style>
+</head>
+<body>
+
+<!-- ════════ HEADER ════════ -->
+<header>
+  <div class="logo">
+    <div class="logo-bloom">🌸</div>
+    <div>
+      <div class="logo-text"><em>Iris</em></div>
+      <div class="logo-sub">Flower Classification · ML</div>
+    </div>
+  </div>
+  <nav class="nav-pills">
+    <div class="pulse"></div>
+    <a class="nav-pill active" href="#predict">🔮 Predict</a>
+    <a class="nav-pill" href="#analytics">📊 Analytics</a>
+    <a class="nav-pill" href="#species">🌺 Species</a>
+  </nav>
+</header>
+
+<!-- ════════ HERO ════════ -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-eyebrow">Machine Learning · Scikit-learn · Task 1</div>
+    <h1 class="hero-title">Iris Flower<br><em>Classification</em><br>Dashboard</h1>
+    <p class="hero-desc">
+      A machine learning system trained on 150 Iris flower measurements to classify
+      species — Setosa, Versicolor, and Virginica — using sepal and petal dimensions.
+    </p>
+    <div class="hero-stats">
+      <div class="hstat">
+        <div class="hstat-num" id="hTot">{{ stats.total_samples if stats else 150 }}</div>
+        <div class="hstat-lbl">Samples</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num" id="hAcc">{{ stats.best_accuracy if stats else '97' }}%</div>
+        <div class="hstat-lbl">Best Accuracy</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">4</div>
+        <div class="hstat-lbl">Features</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-num">4</div>
+        <div class="hstat-lbl">Models Tested</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flower species cards -->
+  <div class="flower-cards">
+    <div class="fcard setosa">
+      <span class="fcard-emoji">🌸</span>
+      <div class="fcard-name">Setosa</div>
+      <div class="fcard-sub">Iris setosa</div>
+      <div class="fcard-count" style="color:var(--setosa)">
+        {{ stats.class_dist.setosa if stats else 50 }} samples
+      </div>
+    </div>
+    <div class="fcard versicolor">
+      <span class="fcard-emoji">💜</span>
+      <div class="fcard-name">Versicolor</div>
+      <div class="fcard-sub">Iris versicolor</div>
+      <div class="fcard-count" style="color:var(--versic)">
+        {{ stats.class_dist.versicolor if stats else 50 }} samples
+      </div>
+    </div>
+    <div class="fcard virginica">
+      <span class="fcard-emoji">🌺</span>
+      <div class="fcard-name">Virginica</div>
+      <div class="fcard-sub">Iris virginica</div>
+      <div class="fcard-count" style="color:var(--virgin)">
+        {{ stats.class_dist.virginica if stats else 50 }} samples
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ MAIN CONTENT ════════ -->
+<div class="content">
+
+  <!-- ── METRICS ROW ── -->
+  <div class="metrics-row">
+    <div class="mcard">
+      <div class="mcard-label">Best Model</div>
+      <div class="mcard-val" style="font-size:22px" id="mBestModel">
+        {{ stats.best_model if stats else 'Random Forest' }}
+      </div>
+      <div class="mcard-sub">Highest accuracy</div>
+    </div>
+    <div class="mcard">
+      <div class="mcard-label">Accuracy</div>
+      <div class="mcard-val" id="mAcc">{{ stats.best_accuracy if stats else 97 }}%</div>
+      <div class="mcard-sub">On test data</div>
+    </div>
+    <div class="mcard">
+      <div class="mcard-label">Training Set</div>
+      <div class="mcard-val" id="mTrain">{{ stats.train_samples if stats else 120 }}</div>
+      <div class="mcard-sub">80% of dataset</div>
+    </div>
+    <div class="mcard">
+      <div class="mcard-label">Test Set</div>
+      <div class="mcard-val" id="mTest">{{ stats.test_samples if stats else 30 }}</div>
+      <div class="mcard-sub">20% of dataset</div>
+    </div>
+  </div>
+
+  <!-- ── PREDICT SECTION ── -->
+  <div id="predict">
+    <div class="section-title">Live Prediction</div>
+    <div class="card">
+      <div class="predict-grid">
+
+        <!-- Sliders -->
+        <div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.7">
+            Adjust the sliders below to enter your Iris flower measurements.
+            The trained ML model will instantly classify the species.
+          </p>
+
+          <div class="sliders-grid">
+            <!-- Sepal Length -->
+            <div class="slider-item">
+              <div class="slider-header">
+                <span class="slider-label">
+                  <span class="slider-dot" style="background:var(--teal)"></span>
+                  Sepal Length
+                </span>
+                <span class="slider-val" id="v-sl">5.1 cm</span>
+              </div>
+              <input type="range" id="sl" min="4.0" max="8.0" step="0.1" value="5.1"
+                oninput="document.getElementById('v-sl').textContent=this.value+' cm'"/>
+              <div class="slider-range"><span>4.0</span><span>8.0 cm</span></div>
+            </div>
+            <!-- Sepal Width -->
+            <div class="slider-item">
+              <div class="slider-header">
+                <span class="slider-label">
+                  <span class="slider-dot" style="background:var(--blue)"></span>
+                  Sepal Width
+                </span>
+                <span class="slider-val" id="v-sw" style="color:var(--blue)">3.5 cm</span>
+              </div>
+              <input type="range" id="sw" min="1.5" max="5.0" step="0.1" value="3.5"
+                style="--thumb:var(--blue)"
+                oninput="document.getElementById('v-sw').textContent=this.value+' cm'"/>
+              <div class="slider-range"><span>1.5</span><span>5.0 cm</span></div>
+            </div>
+            <!-- Petal Length -->
+            <div class="slider-item">
+              <div class="slider-header">
+                <span class="slider-label">
+                  <span class="slider-dot" style="background:var(--gold)"></span>
+                  Petal Length
+                </span>
+                <span class="slider-val" id="v-pl" style="color:var(--gold)">1.4 cm</span>
+              </div>
+              <input type="range" id="pl" min="1.0" max="7.5" step="0.1" value="1.4"
+                oninput="document.getElementById('v-pl').textContent=this.value+' cm'"/>
+              <div class="slider-range"><span>1.0</span><span>7.5 cm</span></div>
+            </div>
+            <!-- Petal Width -->
+            <div class="slider-item">
+              <div class="slider-header">
+                <span class="slider-label">
+                  <span class="slider-dot" style="background:var(--lav)"></span>
+                  Petal Width
+                </span>
+                <span class="slider-val" id="v-pw" style="color:var(--lav)">0.2 cm</span>
+              </div>
+              <input type="range" id="pw" min="0.1" max="3.5" step="0.1" value="0.2"
+                oninput="document.getElementById('v-pw').textContent=this.value+' cm'"/>
+              <div class="slider-range"><span>0.1</span><span>3.5 cm</span></div>
+            </div>
+          </div>
+
+          <!-- Quick presets -->
+          <div style="margin-bottom:18px">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:10px;font-family:'DM Mono',monospace;letter-spacing:1px;text-transform:uppercase">Quick Presets</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="tab-btn" onclick="setPreset(5.1,3.5,1.4,0.2)">🌸 Typical Setosa</button>
+              <button class="tab-btn" onclick="setPreset(5.9,2.9,4.2,1.5)">💜 Typical Versicolor</button>
+              <button class="tab-btn" onclick="setPreset(6.5,3.0,5.8,2.2)">🌺 Typical Virginica</button>
+            </div>
+          </div>
+
+          <button class="predict-btn" id="predictBtn" onclick="doPrediction()">
+            <div class="loader" id="loader"></div>
+            <span id="btnLabel">🔮 Classify This Flower</span>
+          </button>
+        </div>
+
+        <!-- Result Box -->
+        <div class="result-box" id="resultBox">
+          <div class="result-placeholder">
+            <span class="big-emoji">🌿</span>
+            <p>Enter measurements and click <strong>Classify</strong> to identify the Iris species</p>
+          </div>
+          <div class="result-content" id="resultContent">
+            <div class="res-glow" id="resEmoji">🌸</div>
+            <div class="res-species" id="resSpecies">Setosa</div>
+            <div class="res-conf">
+              Confidence: <span class="conf-num" id="resConf">97%</span>
+            </div>
+            <div class="prob-bars" id="probBars"></div>
+            <div class="res-desc" id="resDesc"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ANALYTICS SECTION ── -->
+  <div id="analytics">
+    <div class="section-title">Model Analytics &amp; Visualizations</div>
+
+    <!-- Charts -->
+    <div class="charts-grid" style="margin-bottom:20px">
+      <div class="chart-card">
+        <div class="section-title" style="margin-bottom:0">Confusion Matrix</div>
+        <img src="/static/images/confusion_matrix.png" alt="Confusion Matrix"
+             onerror="this.src='https://via.placeholder.com/600x400/0d1b2a/00d4aa?text=Run+train_model.py'"/>
+      </div>
+      <div class="chart-card">
+        <div class="section-title" style="margin-bottom:0">Model Comparison</div>
+        <img src="/static/images/model_comparison.png" alt="Model Comparison"
+             onerror="this.src='https://via.placeholder.com/600x400/0d1b2a/1e9bff?text=Run+train_model.py'"/>
+      </div>
+      <div class="chart-card">
+        <div class="section-title" style="margin-bottom:0">Feature Importance</div>
+        <img src="/static/images/feature_importance.png" alt="Feature Importance"
+             onerror="this.src='https://via.placeholder.com/600x400/0d1b2a/f5b942?text=Run+train_model.py'"/>
+      </div>
+      <div class="chart-card">
+        <div class="section-title" style="margin-bottom:0">Feature Scatter Plot</div>
+        <img src="/static/images/scatter_plot.png" alt="Scatter Plot"
+             onerror="this.src='https://via.placeholder.com/600x400/0d1b2a/b590f5?text=Run+train_model.py'"/>
+      </div>
+    </div>
+
+    <!-- Live Doughnut Chart -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="section-title">Dataset Distribution</div>
+      <div style="display:grid;grid-template-columns:240px 1fr;gap:32px;align-items:center">
+        <div style="position:relative;height:220px">
+          <canvas id="donutChart"></canvas>
+        </div>
+        <div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:12px;height:12px;border-radius:3px;background:var(--teal);flex-shrink:0"></div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600;color:var(--setosa)">Iris Setosa</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px">50 samples · 33.3% · Smallest petals</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:12px;height:12px;border-radius:3px;background:var(--blue);flex-shrink:0"></div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600;color:var(--versic)">Iris Versicolor</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px">50 samples · 33.3% · Medium size</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:12px;height:12px;border-radius:3px;background:var(--gold);flex-shrink:0"></div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:600;color:var(--virgin)">Iris Virginica</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px">50 samples · 33.3% · Largest petals</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:24px;font-size:12px;color:var(--dim);line-height:1.7">
+            The Iris dataset is perfectly balanced — 50 samples per class.
+            This is the classic benchmark dataset introduced by Ronald Fisher in 1936,
+            widely used to teach machine learning classification concepts.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Model Comparison Table -->
+    <div class="card" style="margin-bottom:20px">
+      <div class="section-title">Model Performance Comparison</div>
+      <table class="model-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Accuracy</th>
+            <th>CV Score</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1 Score</th>
+          </tr>
+        </thead>
+        <tbody id="modelTableBody">
+          <!-- filled by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Feature Stats -->
+    <div class="card">
+      <div class="section-title">Feature Statistics</div>
+      <div class="feat-grid" id="featGrid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SPECIES SECTION ── -->
+  <div id="species">
+    <div class="section-title">Iris Species Guide</div>
+    <div class="species-cards">
+      <div class="sp-card setosa">
+        <div class="sp-top">
+          <span class="sp-emoji">🌸</span>
+          <div>
+            <div class="sp-name">Setosa</div>
+            <div class="sp-sci">Iris setosa</div>
+          </div>
+        </div>
+        <p class="sp-desc">
+          Iris Setosa is the smallest of the three species with distinctively small petals.
+          It is the most easily separable class — ML models achieve nearly 100% accuracy.
+          Found in Arctic and subarctic regions including Alaska and Siberia.
+        </p>
+        <div class="sp-features">
+          <span class="sp-feat">Petal L: ~1.4 cm</span>
+          <span class="sp-feat">Petal W: ~0.2 cm</span>
+          <span class="sp-feat">Sepal L: ~5.0 cm</span>
+          <span class="sp-feat">Arctic habitat</span>
+          <span class="sp-feat">Linearly separable</span>
+        </div>
+      </div>
+      <div class="sp-card versicolor">
+        <div class="sp-top">
+          <span class="sp-emoji">💜</span>
+          <div>
+            <div class="sp-name">Versicolor</div>
+            <div class="sp-sci">Iris versicolor</div>
+          </div>
+        </div>
+        <p class="sp-desc">
+          Iris Versicolor (Blue Flag) has medium-sized flowers with beautiful blue-violet petals.
+          It grows in wet meadows and along streams across eastern North America.
+          Harder to distinguish from Virginica — the challenge class!
+        </p>
+        <div class="sp-features">
+          <span class="sp-feat">Petal L: ~4.2 cm</span>
+          <span class="sp-feat">Petal W: ~1.3 cm</span>
+          <span class="sp-feat">Sepal L: ~5.9 cm</span>
+          <span class="sp-feat">Wet meadows</span>
+          <span class="sp-feat">North America</span>
+        </div>
+      </div>
+      <div class="sp-card virginica">
+        <div class="sp-top">
+          <span class="sp-emoji">🌺</span>
+          <div>
+            <div class="sp-name">Virginica</div>
+            <div class="sp-sci">Iris virginica</div>
+          </div>
+        </div>
+        <p class="sp-desc">
+          Iris Virginica is the largest species with the biggest petals and sepals.
+          It produces stunning violet-blue flowers and thrives in wet, swampy environments
+          along the Atlantic and Gulf Coasts of North America.
+        </p>
+        <div class="sp-features">
+          <span class="sp-feat">Petal L: ~5.5 cm</span>
+          <span class="sp-feat">Petal W: ~2.0 cm</span>
+          <span class="sp-feat">Sepal L: ~6.5 cm</span>
+          <span class="sp-feat">Swamp habitat</span>
+          <span class="sp-feat">Largest species</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════ FOOTER ════════ -->
+<footer>
+  <div>IrisAI Dashboard · Task 1: Iris Flower Classification · scikit-learn + Flask</div>
+  <div class="footer-badge">
+    <span class="pulse" style="width:6px;height:6px"></span>
+    Model Active · VADER + Random Forest
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════
+//  STATS from Flask (or defaults)
+// ═══════════════════════════════════
+const STATS = {{ stats | tojson | safe }};
+
+const SPECIES_COLORS = {
+  setosa:     '#00d4aa',
+  versicolor: '#1e9bff',
+  virginica:  '#f5b942'
+};
+const SPECIES_EMOJI = {
+  setosa:'🌸', versicolor:'💜', virginica:'🌺'
+};
+
+// ═══════════════════════════════════
+//  DONUT CHART
+// ═══════════════════════════════════
+const donut = new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Setosa', 'Versicolor', 'Virginica'],
+    datasets: [{
+      data: [50, 50, 50],
+      backgroundColor: ['rgba(0,212,170,0.2)','rgba(30,155,255,0.2)','rgba(245,185,66,0.2)'],
+      borderColor:     ['#00d4aa','#1e9bff','#f5b942'],
+      borderWidth: 2,
+      hoverBackgroundColor:['rgba(0,212,170,0.35)','rgba(30,155,255,0.35)','rgba(245,185,66,0.35)'],
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '68%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#162840',
+        titleColor: '#e8edf5',
+        bodyColor: '#7a94b0',
+        borderColor: 'rgba(255,255,255,0.08)',
+        borderWidth: 1,
+        callbacks: {
+          label: ctx => ` ${ctx.raw} samples (33.3%)`
+        }
+      }
+    }
+  }
+});
+
+// ═══════════════════════════════════
+//  MODEL TABLE
+// ═══════════════════════════════════
+function buildModelTable() {
+  if (!STATS.models) return;
+  const tbody = document.getElementById('modelTableBody');
+  const best  = STATS.best_model;
+  tbody.innerHTML = '';
+  for (const [name, m] of Object.entries(STATS.models)) {
+    const isBest = name === best;
+    const cr = `
+      <tr class="${isBest ? 'best-row' : ''}">
+        <td>${name}${isBest ? '<span class="crown">👑</span>' : ''}</td>
+        <td><span class="acc-pill" style="color:${isBest?'#00d4aa':'#7a94b0'}">${m.accuracy}%</span></td>
+        <td>${m.cv_score}%</td>
+        <td>${m.precision}%</td>
+        <td>${m.recall}%</td>
+        <td>${m.f1}%</td>
+      </tr>`;
+    tbody.insertAdjacentHTML('beforeend', cr);
+  }
+}
+buildModelTable();
+
+// ═══════════════════════════════════
+//  FEATURE STATS GRID
+// ═══════════════════════════════════
+function buildFeatGrid() {
+  if (!STATS.feature_stats) return;
+  const grid = document.getElementById('featGrid');
+  const colors = ['#00d4aa','#1e9bff','#f5b942','#b590f5'];
+  let i = 0;
+  for (const [name, s] of Object.entries(STATS.feature_stats)) {
+    const c = colors[i++];
+    grid.insertAdjacentHTML('beforeend', `
+      <div class="feat-card">
+        <div class="feat-name">
+          <span class="feat-dot" style="background:${c}"></span>
+          ${name}
+        </div>
+        <div class="feat-stat"><span class="feat-stat-label">Mean</span><span class="feat-stat-val">${s.mean} cm</span></div>
+        <div class="feat-stat"><span class="feat-stat-label">Std Dev</span><span class="feat-stat-val">± ${s.std}</span></div>
+        <div class="feat-stat"><span class="feat-stat-label">Min</span><span class="feat-stat-val">${s.min} cm</span></div>
+        <div class="feat-stat"><span class="feat-stat-label">Max</span><span class="feat-stat-val">${s.max} cm</span></div>
+      </div>`);
+  }
+}
+buildFeatGrid();
+
+// ═══════════════════════════════════
+//  QUICK PRESETS
+// ═══════════════════════════════════
+function setPreset(sl, sw, pl, pw) {
+  document.getElementById('sl').value = sl;
+  document.getElementById('sw').value = sw;
+  document.getElementById('pl').value = pl;
+  document.getElementById('pw').value = pw;
+  document.getElementById('v-sl').textContent = sl + ' cm';
+  document.getElementById('v-sw').textContent = sw + ' cm';
+  document.getElementById('v-pl').textContent = pl + ' cm';
+  document.getElementById('v-pw').textContent = pw + ' cm';
+  doPrediction();
+}
+
+// ═══════════════════════════════════
+//  PREDICTION
+// ═══════════════════════════════════
+async function doPrediction() {
+  const sl = parseFloat(document.getElementById('sl').value);
+  const sw = parseFloat(document.getElementById('sw').value);
+  const pl = parseFloat(document.getElementById('pl').value);
+  const pw = parseFloat(document.getElementById('pw').value);
+
+  // Loading state
+  document.getElementById('predictBtn').disabled = true;
+  document.getElementById('loader').style.display = 'block';
+  document.getElementById('btnLabel').textContent = 'Classifying…';
+
+  try {
+    const res  = await fetch('/predict', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        sepal_length: sl, sepal_width: sw,
+        petal_length: pl, petal_width: pw
+      })
+    });
+    const data = await res.json();
+    if (data.error) { alert('Error: ' + data.error); return; }
+    renderResult(data);
+  } catch(e) {
+    alert('Server error — make sure app.py is running!');
+  } finally {
+    document.getElementById('predictBtn').disabled = false;
+    document.getElementById('loader').style.display = 'none';
+    document.getElementById('btnLabel').textContent = '🔮 Classify This Flower';
+  }
+}
+
+function renderResult(d) {
+  const species = d.species;
+  const color   = SPECIES_COLORS[species] || '#00d4aa';
+  const emoji   = SPECIES_EMOJI[species]  || '🌸';
+
+  // Show result content
+  document.querySelector('.result-placeholder').style.display = 'none';
+  const rc = document.getElementById('resultContent');
+  rc.classList.add('show');
+
+  // Species name & emoji
+  document.getElementById('resEmoji').textContent   = emoji;
+  document.getElementById('resSpecies').textContent = species.charAt(0).toUpperCase() + species.slice(1);
+  document.getElementById('resSpecies').style.color = color;
+  document.getElementById('resConf').textContent    = d.confidence + '%';
+  document.getElementById('resConf').style.color    = color;
+
+  // Result box glow
+  const box = document.getElementById('resultBox');
+  box.style.boxShadow = `0 0 40px ${color}22, inset 0 0 60px ${color}06`;
+  box.style.borderColor = color + '40';
+
+  // Probability bars
+  const pbars = document.getElementById('probBars');
+  pbars.innerHTML = '';
+  for (const [sp, pct] of Object.entries(d.probabilities)) {
+    const c  = SPECIES_COLORS[sp] || '#00d4aa';
+    const em = SPECIES_EMOJI[sp] || '🌸';
+    pbars.insertAdjacentHTML('beforeend', `
+      <div class="pb-row">
+        <span class="pb-lbl" style="color:${c}">${em} ${sp}</span>
+        <div class="pb-track">
+          <div class="pb-fill" id="pb-${sp}"
+               style="background:linear-gradient(90deg,${c},${c}aa);"></div>
+        </div>
+        <span class="pb-pct">${pct}%</span>
+      </div>`);
+    setTimeout(() => {
+      const el = document.getElementById('pb-' + sp);
+      if (el) el.style.width = pct + '%';
+    }, 80);
+  }
+
+  // Description
+  document.getElementById('resDesc').textContent = d.info.desc;
+}
+
+// ═══════════════════════════════════
+//  SMOOTH NAV
+// ═══════════════════════════════════
+document.querySelectorAll('a.nav-pill').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('a.nav-pill').forEach(b=>b.classList.remove('active'));
+    a.classList.add('active');
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+{
+  "total_samples": 150,
+  "train_samples": 120,
+  "test_samples": 30,
+  "num_features": 4,
+  "num_classes": 3,
+  "class_names": [
+    "setosa",
+    "versicolor",
+    "virginica"
+  ],
+  "best_model": "SVM",
+  "best_accuracy": 96.67,
+  "models": {
+    "Random Forest": {
+      "accuracy": 90.0,
+      "cv_score": 96.67,
+      "precision": 90.24,
+      "recall": 90.0,
+      "f1": 89.97
+    },
+    "SVM": {
+      "accuracy": 96.67,
+      "cv_score": 96.67,
+      "precision": 96.97,
+      "recall": 96.67,
+      "f1": 96.66
+    },
+    "KNN": {
+      "accuracy": 93.33,
+      "cv_score": 96.0,
+      "precision": 94.44,
+      "recall": 93.33,
+      "f1": 93.27
+    },
+    "Decision Tree": {
+      "accuracy": 93.33,
+      "cv_score": 95.33,
+      "precision": 93.33,
+      "recall": 93.33,
+      "f1": 93.33
+    }
+  },
+  "feature_names": [
+    "Sepal Length",
+    "Sepal Width",
+    "Petal Length",
+    "Petal Width"
+  ],
+  "class_dist": {
+    "setosa": 50,
+    "versicolor": 50,
+    "virginica": 50
+  },
+  "feature_stats": {
+    "Sepal length": {
+      "mean": 5.84,
+      "std": 0.83,
+      "min": 4.3,
+      "max": 7.9
+    },
+    "Sepal width": {
+      "mean": 3.06,
+      "std": 0.44,
+      "min": 2.0,
+      "max": 4.4
+    },
+    "Petal length": {
+      "mean": 3.76,
+      "std": 1.77,
+      "min": 1.0,
+      "max": 6.9
+    },
+    "Petal width": {
+      "mean": 1.2,
+      "std": 0.76,
+      "min": 0.1,
+      "max": 2.5
+    }
+  }
+}
